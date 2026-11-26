@@ -1,0 +1,33 @@
+<%- include('../partials/cabecalho') %>
+<div class="admin">
+  <%- include('menu') %>
+  <section>
+    <div class="titulo-acoes">
+      <h1>Produtos</h1>
+      <a href="/admin/produtos/novo" class="botao">+ Novo produto</a>
+    </div>
+    <div class="tabela-envolvente">
+      <table class="tabela">
+        <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Stock</th><th>Destaque</th><th></th></tr></thead>
+        <tbody>
+          <% produtos.forEach(p => { %>
+            <tr>
+              <td class="com-imagem"><img src="<%= p.imagem %>" alt=""><%= p.nome %></td>
+              <td><%= p.categoria ? p.categoria.nome : '-' %></td>
+              <td><%= euros(p.preco) %></td>
+              <td><%= p.stock %></td>
+              <td><%= p.destaque ? 'Sim' : '' %></td>
+              <td class="acoes-linha">
+                <a href="/admin/produtos/<%= p._id %>/editar">Editar</a>
+                <form action="/admin/produtos/<%= p._id %>/apagar" method="post" class="inline">
+                  <button class="ligacao perigo" data-confirmar="Apagar o produto <%= p.nome %>?">Apagar</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<%- include('../partials/rodape') %>

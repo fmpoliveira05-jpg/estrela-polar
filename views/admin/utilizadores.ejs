@@ -1,0 +1,30 @@
+<%- include('../partials/cabecalho') %>
+<div class="admin">
+  <%- include('menu') %>
+  <section>
+    <h1>Utilizadores</h1>
+    <div class="tabela-envolvente">
+      <table class="tabela">
+        <thead><tr><th>Nome</th><th>Email</th><th>Tipo</th><th>Registo</th><th></th></tr></thead>
+        <tbody>
+          <% utilizadores.forEach(u => { %>
+            <tr>
+              <td><%= u.nome %></td>
+              <td><%= u.email %></td>
+              <td><span class="estado <%= u.tipo === 'admin' ? 'estado-enviada' : 'estado-paga' %>"><%= u.tipo %></span></td>
+              <td><%= u.createdAt.toLocaleDateString('pt-PT') %></td>
+              <td>
+                <% if (u.id !== utilizador.id) { %>
+                  <form action="/admin/utilizadores/<%= u._id %>/tipo" method="post" class="inline">
+                    <button class="ligacao" data-confirmar="Mudar o tipo de <%= u.nome %>?"><%= u.tipo === 'admin' ? 'Passar a cliente' : 'Passar a admin' %></button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<%- include('../partials/rodape') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/cabecalho') %>
+<div class="admin">
+  <%- include('menu') %>
+  <section>
+    <h1>Painel</h1>
+    <div class="numeros">
+      <div class="numero"><strong><%= nProdutos %></strong><span>produtos</span></div>
+      <div class="numero"><strong><%= nEncomendas %></strong><span>encomendas</span></div>
+      <div class="numero"><strong><%= nClientes %></strong><span>clientes</span></div>
+      <div class="numero"><strong><%= euros(totalVendas) %></strong><span>vendido</span></div>
+      <a class="numero <%= nMensagens ? 'numero-alerta' : '' %>" href="/admin/mensagens"><strong><%= nMensagens %></strong><span>mensagens por ler</span></a>
+    </div>
+
+    <h2>Últimas encomendas</h2>
+    <%- include('tabela-encomendas', { encomendas: ultimas, comEstado: false }) %>
+
+    <h2>Stock baixo (2 ou menos)</h2>
+    <% if (!semStock.length) { %><p>Está tudo com stock.</p><% } else { %>
+      <ul class="lista-simples">
+        <% semStock.forEach(p => { %><li><a href="/admin/produtos/<%= p._id %>/editar"><%= p.nome %></a> <span class="estado <%= p.stock ? 'estado-pendente' : 'estado-cancelada' %>"><%= p.stock %> em stock</span></li><% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/rodape') %>

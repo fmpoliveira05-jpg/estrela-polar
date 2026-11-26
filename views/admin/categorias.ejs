@@ -1,0 +1,34 @@
+<%- include('../partials/cabecalho') %>
+<div class="admin">
+  <%- include('menu') %>
+  <section>
+    <h1>Categorias</h1>
+    <form action="/admin/categorias" method="post" class="filtros">
+      <input name="nome" placeholder="Nome da nova categoria" required>
+      <input name="descricao" placeholder="Descrição (opcional)">
+      <button class="botao">Criar</button>
+    </form>
+    <div class="tabela-envolvente">
+      <table class="tabela">
+        <thead><tr><th>Nome</th><th>Descrição</th><th>Produtos</th><th></th></tr></thead>
+        <tbody>
+          <% categorias.forEach(c => { %>
+            <tr>
+              <%# editar na própria linha: o formulário está associado aos campos pelo atributo form %>
+              <td><input name="nome" value="<%= c.nome %>" form="cat-<%= c._id %>" required></td>
+              <td><input name="descricao" value="<%= c.descricao %>" form="cat-<%= c._id %>"></td>
+              <td><%= nPorCategoria[String(c._id)] || 0 %></td>
+              <td class="acoes-linha">
+                <form id="cat-<%= c._id %>" action="/admin/categorias/<%= c._id %>/editar" method="post" class="inline"><button class="ligacao">Guardar</button></form>
+                <form action="/admin/categorias/<%= c._id %>/apagar" method="post" class="inline">
+                  <button class="ligacao perigo" data-confirmar="Apagar a categoria <%= c.nome %>?">Apagar</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<%- include('../partials/rodape') %>

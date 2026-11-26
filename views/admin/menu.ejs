@@ -1,0 +1,9 @@
+<%# Menu lateral da administração %>
+<nav class="admin-menu">
+  <a href="/admin" class="<%= caminho === '/admin' ? 'ativo' : '' %>">Painel</a>
+  <a href="/admin/produtos" class="<%= caminho.startsWith('/admin/produtos') ? 'ativo' : '' %>">Produtos</a>
+  <a href="/admin/categorias" class="<%= caminho.startsWith('/admin/categorias') ? 'ativo' : '' %>">Categorias</a>
+  <a href="/admin/encomendas" class="<%= caminho.startsWith('/admin/encomendas') ? 'ativo' : '' %>">Encomendas</a>
+  <a href="/admin/mensagens" class="<%= caminho.startsWith('/admin/mensagens') ? 'ativo' : '' %>">Mensagens</a>
+  <a href="/admin/utilizadores" class="<%= caminho.startsWith('/admin/utilizadores') ? 'ativo' : '' %>">Utilizadores</a>
+</nav>

@@ -1,0 +1,10 @@
+<%# Mensagem que aparece uma vez (depois de guardar, apagar, fazer login…) %>
+<% if (flash) { %>
+  <div class="alerta alerta-<%= flash.tipo %>" role="alert"><%= flash.texto %></div>
+<% } %>
+<%# Lista de erros de um formulário %>
+<% if (typeof erros !== 'undefined' && erros.length) { %>
+  <div class="alerta alerta-erro" role="alert">
+    <ul><% erros.forEach(e => { %><li><%= e %></li><% }) %></ul>
+  </div>
+<% } %>

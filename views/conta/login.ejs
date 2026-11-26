@@ -1,0 +1,16 @@
+<%- include('../partials/cabecalho') %>
+
+<section class="caixa-estreita">
+  <h1>Entrar</h1>
+  <% if (erro) { %><div class="alerta alerta-erro"><%= erro %></div><% } %>
+  <form action="/login" method="post" class="formulario">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="<%= email %>" required autofocus>
+    <label for="password">Palavra-passe</label>
+    <input id="password" name="password" type="password" required>
+    <button class="botao botao-grande">Entrar</button>
+  </form>
+  <p>Ainda não tens conta? <a href="/registo">Cria uma conta</a>.</p>
+</section>
+
+<%- include('../partials/rodape') %>

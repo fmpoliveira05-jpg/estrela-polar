@@ -1,0 +1,30 @@
+<%- include('../partials/cabecalho') %>
+
+<h1>Contactos</h1>
+
+<div class="duas-colunas">
+  <form action="/contactos" method="post" class="formulario" novalidate>
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" value="<%= dados.nome || '' %>" required>
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="<%= dados.email || '' %>" required>
+
+    <label for="assunto">Assunto</label>
+    <input id="assunto" name="assunto" value="<%= dados.assunto || '' %>">
+
+    <label for="texto">Mensagem</label>
+    <textarea id="texto" name="texto" rows="5" required><%= dados.texto || '' %></textarea>
+
+    <button class="botao">Enviar</button>
+  </form>
+
+  <aside class="resumo">
+    <h2>Onde estamos</h2>
+    <p>Rua das Constelações, 42<br>4580-000 Paredes</p>
+    <p>Telefone: 255 000 000<br>Email: geral@estrelapolar.pt</p>
+    <p>Segunda a sexta, das 10h às 19h.</p>
+  </aside>
+</div>
+
+<%- include('../partials/rodape') %>

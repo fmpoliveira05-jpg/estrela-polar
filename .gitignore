@@ -1,0 +1,13 @@
+# pacotes do npm (recriam-se com: npm install)
+node_modules/
+
+# segredos: endereço e palavra-passe da base de dados
+.env
+
+# imagens carregadas pelo administrador (cada PC tem as suas)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# ficheiros do sistema
+.DS_Store
+Thumbs.db

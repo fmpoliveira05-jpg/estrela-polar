@@ -1,0 +1,54 @@
+<%- include('../partials/cabecalho') %>
+<div class="admin">
+  <%- include('menu') %>
+  <section>
+    <h1><%= titulo %></h1>
+    <%# enctype="multipart/form-data" é obrigatório para enviar ficheiros (a imagem) %>
+    <form method="post" enctype="multipart/form-data" class="formulario formulario-largo">
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" value="<%= produto.nome || '' %>" required>
+
+      <div class="lado-a-lado">
+        <div>
+          <label for="categoria">Categoria</label>
+          <select id="categoria" name="categoria" required>
+            <option value="">Escolhe…</option>
+            <% categorias.forEach(c => { %>
+              <option value="<%= c._id %>" <%= produto.categoria && String(produto.categoria) === String(c._id) ? 'selected' : '' %>><%= c.nome %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label for="marca">Marca</label>
+          <input id="marca" name="marca" value="<%= produto.marca || '' %>">
+        </div>
+      </div>
+
+      <div class="lado-a-lado">
+        <div>
+          <label for="preco">Preço (€)</label>
+          <input id="preco" name="preco" type="number" step="0.01" min="0" value="<%= produto.preco ?? '' %>" required>
+        </div>
+        <div>
+          <label for="stock">Stock</label>
+          <input id="stock" name="stock" type="number" min="0" value="<%= produto.stock ?? 0 %>" required>
+        </div>
+      </div>
+
+      <label for="descricao">Descrição</label>
+      <textarea id="descricao" name="descricao" rows="4"><%= produto.descricao || '' %></textarea>
+
+      <label for="imagem">Imagem <%= produto.imagem ? '(escolhe outra só se quiseres trocar)' : '' %></label>
+      <input id="imagem" name="imagem" type="file" accept="image/*">
+      <img id="previsualizacao" class="previsualizacao" src="<%= produto.imagem || '' %>" alt="" <%= produto.imagem ? '' : 'hidden' %>>
+
+      <label class="opcao"><input type="checkbox" name="destaque" <%= produto.destaque ? 'checked' : '' %>> Mostrar em destaque na página inicial</label>
+
+      <div class="acoes">
+        <a href="/admin/produtos" class="botao botao-secundario">Cancelar</a>
+        <button class="botao">Guardar</button>
+      </div>
+    </form>
+  </section>
+</div>
+<%- include('../partials/rodape') %>
