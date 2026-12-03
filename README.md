@@ -17,86 +17,91 @@ Projeto de demonstração da **PAP do 12.º TGPSI** (ES Vilela). É uma loja onl
 | Camada | Tecnologia | Para quê |
 |---|---|---|
 | Browser | HTML, CSS e JavaScript | O que o visitante vê e usa |
-| Páginas | EJS | HTML com espaços para os dados (`<%= produto.nome %>`) |
-| Servidor | Node.js + Express | Recebe os pedidos, aplica as regras e escolhe a página |
-| Base de dados | MongoDB (Atlas) + Mongoose | Guarda produtos, utilizadores, encomendas… |
-| Sessões | express-session + connect-mongo | Lembra-se de quem fez login e do carrinho |
-| Segurança | bcryptjs | Guarda as palavras-passe cifradas (hash) |
-| Imagens | multer | Recebe as imagens enviadas pelo administrador |
+| Servidor | PHP (Apache do XAMPP) | Recebe os pedidos, aplica as regras e gera as páginas |
+| Base de dados | MySQL (MariaDB do XAMPP) + PDO | Guarda produtos, utilizadores, encomendas… |
+| Sessões | `$_SESSION` do PHP | Lembra-se de quem fez login e do carrinho |
+| Segurança | `password_hash`, prepared statements, `htmlspecialchars`, token CSRF | Palavras-passe cifradas, proteção contra SQL injection, XSS e CSRF |
 
 ## Como pôr a funcionar
 
-Precisas do Node.js, do VS Code e de uma base de dados no MongoDB Atlas (ver a aula "Preparar o PC para a PAP").
+Precisas do XAMPP e do VS Code (ver o Cheat Sheet da PAP).
 
-1. Abre a pasta do projeto no VS Code e abre o terminal (`Ctrl + ´`).
-2. Instala os pacotes:
-   ```
-   npm install
-   ```
-3. Copia o ficheiro `.env.example` para um ficheiro novo chamado `.env` e põe lá o endereço da tua base de dados (`MONGODB_URI`).
-4. Povoa a base de dados com os dados de exemplo (apaga o que lá estiver!):
-   ```
-   npm run seed
-   ```
-5. Arranca o servidor (reinicia sozinho quando guardas um ficheiro):
-   ```
-   npm run dev
-   ```
-6. Abre http://localhost:3000
+1. Copia a pasta `estrela-polar` para `C:\xampp\htdocs\`.
+2. Abre o **XAMPP Control Panel** e carrega em **Start** no **Apache** e no **MySQL**.
+3. Cria a base de dados: abre http://localhost/phpmyadmin › **Importar** › escolhe `database/estrela_polar.sql` › **Importar**.
+   (Apaga e volta a criar a base de dados `estrela_polar`, com os dados de exemplo.)
+4. Na pasta `config`, copia o ficheiro `config.example.php` para um ficheiro novo chamado `config.php`.
+   No XAMPP não é preciso mudar nada (utilizador `root`, sem palavra-passe).
+5. Abre http://localhost/estrela-polar
 
 **Contas de exemplo**
 
 - Administrador: `admin@estrelapolar.pt` / `admin123`
 - Cliente: `ana@exemplo.pt` / `cliente123`
 
-## Estrutura das pastas (MVC)
+## Estrutura das pastas
 
 ```
 estrela-polar/
-├── server.js            ← o ponto de partida: configura o Express e liga tudo
-├── seed.js              ← cria os dados de exemplo (npm run seed)
-├── .env                 ← segredos (endereço da BD). NÃO vai para o GitHub
-├── config/db.js         ← ligação ao MongoDB
-├── models/              ← M: os dados (um ficheiro por coleção)
-│   ├── Produto.js  Categoria.js  Utilizador.js  Encomenda.js  Mensagem.js
-├── routes/              ← C: os controladores (o que acontece em cada endereço)
-│   ├── loja.js          ← início, catálogo, produto, sobre, contactos
-│   ├── carrinho.js      ← carrinho e checkout
-│   ├── conta.js         ← registo, login, logout, área do cliente
-│   ├── admin.js         ← backoffice (CRUD)
-│   └── api.js           ← API em JSON (sugestões da pesquisa)
-├── middleware/          ← funções que correm antes das rotas
-│   ├── auth.js          ← precisaLogin e precisaAdmin
-│   └── upload.js        ← upload das imagens (multer)
-├── utils/texto.js       ← funções auxiliares
-├── views/               ← V: as páginas (EJS)
-│   ├── partials/        ← pedaços repetidos (cabeçalho, rodapé, cartão de produto)
-│   ├── loja/  conta/  admin/
-└── public/              ← ficheiros enviados tal e qual para o browser
-    ├── css/style.css    ← o aspeto (muda as cores em :root)
-    ├── js/main.js       ← o JavaScript do browser
-    ├── img/             ← imagens do site
-    └── uploads/         ← imagens carregadas no backoffice
+├── index.php, products.php, product.php, about.php, contact.php   ← páginas da loja
+├── cart.php, checkout.php                                         ← carrinho e finalizar compra
+├── login.php, register.php, logout.php, account.php, order.php    ← conta do cliente
+├── admin/               ← backoffice (só administradores)
+│   ├── index.php        ← painel
+│   ├── products.php  product-form.php  categories.php
+│   └── orders.php  messages.php  users.php
+├── api/search.php       ← API em JSON (sugestões da pesquisa)
+├── config/
+│   ├── config.example.php  ← modelo (vai para o GitHub)
+│   └── config.php          ← dados da base de dados (NÃO vai para o GitHub)
+├── database/estrela_polar.sql  ← cria as tabelas e os dados de exemplo
+├── includes/            ← código PHP partilhado por todas as páginas
+│   ├── bootstrap.php    ← incluído no início de cada página: liga tudo
+│   ├── db.php           ← ligação à base de dados (PDO)
+│   ├── functions.php    ← e(), url(), redirect(), money(), flash(), CSRF, upload
+│   ├── auth.php         ← login, logout, require_login(), require_admin()
+│   └── cart.php         ← funções do carrinho
+├── templates/           ← pedaços de HTML repetidos
+│   ├── header.php  footer.php  alerts.php  product-card.php  admin-menu.php
+├── assets/              ← ficheiros enviados tal e qual para o browser
+│   ├── css/style.css    ← o aspeto (muda as cores em :root)
+│   ├── js/main.js       ← o JavaScript do browser
+│   └── img/             ← logótipo e imagens dos produtos
+└── uploads/             ← imagens carregadas no backoffice
 ```
 
-## Todas as rotas
+## Como está organizada cada página
 
-| Método | Endereço | Faz | Quem |
-|---|---|---|---|
-| GET | `/` | Página inicial | Todos |
-| GET | `/produtos?q=&categoria=&ordem=&pagina=` | Catálogo com pesquisa, filtro, ordenação e páginas | Todos |
-| GET | `/produtos/:id` | Detalhe de um produto | Todos |
-| GET | `/sobre` · `/contactos` | Páginas informativas | Todos |
-| POST | `/contactos` | Guarda uma mensagem | Todos |
-| GET / POST | `/registo` · `/login` | Criar conta · entrar | Todos |
-| POST | `/logout` | Sair | Com login |
-| GET | `/carrinho` | Ver o carrinho | Todos |
-| POST | `/carrinho/adicionar/:id` · `/atualizar/:id` · `/remover/:id` | Mexer no carrinho | Todos |
-| GET / POST | `/carrinho/checkout` | Finalizar a compra | Com login |
-| GET / POST | `/conta` | Dados e encomendas do cliente | Com login |
-| GET | `/conta/encomendas/:id` | Detalhe de uma encomenda | Dono ou admin |
-| GET | `/api/produtos?q=` | Sugestões da pesquisa (JSON) | Todos |
-| GET / POST | `/admin/...` | Backoffice: produtos, categorias, encomendas, mensagens, utilizadores | Admin |
+Todas as páginas seguem a mesma ordem:
+
+```php
+<?php
+require __DIR__ . '/includes/bootstrap.php';   // 1. configuração, base de dados e sessão
+
+if (is_post()) {                                // 2. se o formulário foi enviado: validar e gravar
+    ...
+    redirect('pagina.php');
+}
+
+$products = db()->query('SELECT ...')->fetchAll();   // 3. ler os dados a mostrar
+
+$pageTitle = 'Título';
+require __DIR__ . '/templates/header.php';      // 4. mostrar o HTML
+?>
+<h1>...</h1>
+<?php require __DIR__ . '/templates/footer.php'; ?>
+```
+
+## Regras de ouro (usadas em todo o código)
+
+| Regra | Como | Porquê |
+|---|---|---|
+| Nunca juntar o que o utilizador escreve ao SQL | `db()->prepare('... WHERE id = ?')->execute([$id])` | SQL injection |
+| Escapar sempre o que se mostra | `<?= e($product['name']) ?>` | XSS |
+| Formulários POST levam o token | `<?= csrf_field() ?>` e `is_post()` | CSRF |
+| Palavras-passe só como hash | `password_hash()` e `password_verify()` | Se a base de dados for roubada |
+| Depois de gravar, redirecionar | `redirect('...')` | Atualizar a página não volta a enviar o formulário |
+| Proteger as páginas no servidor | `require_login()` e `require_admin()` | Esconder um botão não chega |
 
 ## Adaptar ao vosso tema
 

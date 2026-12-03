@@ -1,106 +1,98 @@
 # Adaptar a Estrela Polar ao vosso tema
 
-Este guia transforma a loja de astronomia na **vossa** loja (informática, perfumes, jogos, roupa…). Façam pela ordem e **façam um commit no fim de cada passo** (ex.: `git commit -m "Muda as cores para o tema de perfumes"`).
+Este guia transforma a loja de astronomia na **vossa** loja (informática, perfumes, jogos, roupa…). Façam pela ordem e **façam um commit no GitHub Desktop no fim de cada passo** (ex.: "Muda as cores para o tema de perfumes").
 
 > Dica: usem `Ctrl + Shift + F` no VS Code para procurar um texto em todos os ficheiros (ex.: "Estrela Polar").
 
-## Passo 0: copiar o projeto para o vosso repositório
+## Passo 0: copiar o projeto
 
-1. Um do par cria o repositório privado no GitHub (ex.: `pap-loja-perfumes`), **vazio**.
-2. Copia a pasta `estrela-polar` (sem a pasta `node_modules`) para a pasta do vosso projeto e muda-lhe o nome.
-3. No terminal, dentro da pasta:
-   ```
-   git init
-   git add .
-   git commit -m "Projeto inicial a partir da demonstração"
-   git remote add origin https://github.com/<utilizador>/pap-loja-perfumes.git
-   git push -u origin main
-   ```
-4. O colega faz `git clone`, `npm install` e cria o seu `.env`.
+1. Copiem a pasta `estrela-polar` para `C:\xampp\htdocs\` e mudem-lhe o nome (ex.: `loja-perfumes`, sem espaços nem acentos).
+2. Em `config/config.php`, mudem `BASE_URL` para `'/loja-perfumes'` e `DB_NAME` para `'loja_perfumes'`.
+3. Em `database/estrela_polar.sql` (mudem também o nome do ficheiro), troquem `estrela_polar` pelo nome da vossa base de dados nas 3 linhas do início (`DROP DATABASE`, `CREATE DATABASE` e `USE`).
+4. Ponham o projeto no GitHub (Cheat Sheet de Git, passos 5 a 9 ou alternativa A).
 
 ## Passo 1: nome e textos
 
 | Onde | O que mudar |
 |---|---|
-| `package.json` | `name` e `description` |
-| `views/partials/cabecalho.ejs` | O nome da loja, o texto da pesquisa (placeholder) e o título (`<title>`) |
-| `views/partials/rodape.ejs` | Textos do rodapé e os vossos nomes |
-| `views/loja/index.ejs` | O texto grande da página inicial (o "herói") |
-| `views/loja/sobre.ejs` e `contactos.ejs` | A história e os contactos da vossa loja |
-| `.env` | O nome da base de dados no fim do `MONGODB_URI` (ex.: `/loja-perfumes`) |
+| `templates/header.php` | O nome da loja, o texto da pesquisa (placeholder) e o título (`<title>`) |
+| `templates/footer.php` | Textos do rodapé e os vossos nomes |
+| `index.php` | O texto grande da página inicial (o "herói") |
+| `about.php` e `contact.php` | A história e os contactos da vossa loja |
 
 ## Passo 2: cores, letra e logótipo
 
-Em `public/css/style.css`, mudem **só** as variáveis no início (`:root`):
+Em `assets/css/style.css`, mudem **só** as variáveis no início (`:root`):
 
 ```css
 :root {
-  --cor-principal: #8e2d5a;       /* ex.: perfumes: bordeaux */
-  --cor-principal-escura: #5c1a3a;
-  --cor-destaque: #d4a24c;        /* ex.: dourado */
-  --cor-fundo: #fbf7f4;
+  --color-primary: #8e2d5a;       /* ex.: perfumes: bordeaux */
+  --color-primary-dark: #5c1a3a;
+  --color-accent: #d4a24c;        /* ex.: dourado */
+  --color-background: #fbf7f4;
 }
 ```
 
-- O fundo do "herói" (`.heroi`) e as imagens têm tons de "céu noturno": mudem o `background` do `.heroi` e do `.rodape`.
-- Troquem `public/img/logo.svg` pelo vosso logótipo (mesmo nome, ou mudem o nome no `cabecalho.ejs`).
-- Cores que combinam: [coolors.co](https://coolors.co). Ícones e imagens livres: [unsplash.com](https://unsplash.com), [pexels.com](https://www.pexels.com).
+- O fundo do "herói" (`.hero`) e do rodapé (`.site-footer`) têm tons de "céu noturno": mudem o `background`.
+- Troquem `assets/img/logo.svg` pelo vosso logótipo (mesmo nome, ou mudem o nome no `header.php`).
+- Cores que combinam: [coolors.co](https://coolors.co). Imagens livres: [unsplash.com](https://unsplash.com), [pexels.com](https://www.pexels.com).
 
 ## Passo 3: os campos dos produtos
 
 Cada loja tem campos diferentes. Exemplos:
 
-| Tema | Campos a acrescentar |
+| Tema | Colunas a acrescentar à tabela `products` |
 |---|---|
-| Informática | `processador`, `ram` (GB), `armazenamento` (GB), `garantia` (anos) |
-| Perfumes | `volumeMl`, `genero` (Homem/Mulher/Unissexo), `familiaOlfativa` |
-| Jogos | `plataforma` (PC/PS5/Switch…), `idadeMinima` (PEGI), `genero` |
+| Informática | `processor VARCHAR(100)`, `ram_gb INT`, `storage_gb INT`, `warranty_years INT` |
+| Perfumes | `volume_ml INT`, `gender ENUM('Homem','Mulher','Unissexo')`, `fragrance_family VARCHAR(50)` |
+| Jogos | `platform VARCHAR(30)`, `min_age INT` (PEGI), `genre VARCHAR(50)` |
 
-Para acrescentar um campo (ex.: `volumeMl` nos perfumes), mexe em **4 sítios**:
+Para acrescentar uma coluna (ex.: `volume_ml` nos perfumes), mexe em **4 sítios**:
 
-1. **Modelo** `models/Produto.js`:
-   ```js
-   volumeMl: { type: Number, min: 0 },
+1. **Base de dados** `database/...sql`: na tabela `products`, acrescenta `volume_ml INT NULL,` e o valor em cada `INSERT`. Volta a importar no phpMyAdmin.
+2. **Formulário do backoffice** `admin/product-form.php`:
+   - em `$product = [...]` acrescenta `'volume_ml' => ''`;
+   - no `if (is_post())` lê o campo: `$product['volume_ml'] = input('volume_ml');` e valida-o;
+   - acrescenta a coluna ao `INSERT` e ao `UPDATE` (e o valor ao `$values`, pela mesma ordem);
+   - copia o bloco do stock no HTML e adapta:
+   ```php
+   <label for="volume_ml">Volume (ml)</label>
+   <input id="volume_ml" name="volume_ml" type="number" min="0" value="<?= e((string) $product['volume_ml']) ?>">
    ```
-2. **Formulário do backoffice** `views/admin/produto-form.ejs` (copia o bloco do stock e adapta):
-   ```html
-   <label for="volumeMl">Volume (ml)</label>
-   <input id="volumeMl" name="volumeMl" type="number" min="0" value="<%= produto.volumeMl ?? '' %>">
+3. **Página do produto** `product.php`:
+   ```php
+   <?php if ($product['volume_ml']): ?><p>Volume: <?= $product['volume_ml'] ?> ml</p><?php endif; ?>
    ```
-   O `name` do input tem de ser **igual** ao nome do campo no modelo: assim a rota guarda-o sozinha.
-3. **Página do produto** `views/loja/produto.ejs`:
-   ```html
-   <% if (produto.volumeMl) { %><p>Volume: <%= produto.volumeMl %> ml</p><% } %>
-   ```
-4. **Dados de exemplo** `seed.js`: acrescenta `volumeMl: 100` aos produtos.
-
-Para **filtrar** por um campo novo (ex.: género), vejam a rota `GET /produtos` em `routes/loja.js`: acrescentem `if (genero) filtro.genero = genero;` e um `<select name="genero">` no formulário de filtros de `views/loja/produtos.ejs`.
+4. **Filtrar** por um campo novo (ex.: género) em `products.php`: acrescenta `if ($gender) { $conditions[] = 'p.gender = ?'; $params[] = $gender; }` e um `<select name="gender">` no formulário de filtros.
 
 ## Passo 4: categorias, produtos e imagens de exemplo
 
-1. Em `seed.js`, mudem as listas `CATEGORIAS` e `PRODUTOS` (10 a 15 produtos chegam).
-2. Ponham as imagens em `public/img/produtos/` e mudem o campo `imagem` de cada produto (o seed acrescenta `/img/produtos/` e `.svg`: mudem para `.jpg` se for o caso).
-3. Corram `npm run seed` (apaga e volta a criar os dados).
+1. No ficheiro `.sql`, mudem os `INSERT INTO categories` e `INSERT INTO products` (10 a 15 produtos chegam).
+2. Ponham as imagens em `assets/img/products/` e mudem a coluna `image` de cada produto (ex.: `assets/img/products/perfume-1.jpg`).
+3. Voltem a importar o ficheiro no phpMyAdmin (apaga e volta a criar tudo).
 
 ## Passo 5: o que tirar ou acrescentar
 
-- **Tirar** uma página: apaga a rota (em `routes/`), a página (em `views/`) e a ligação no menu (`cabecalho.ejs`).
-- **Acrescentar** uma página simples: copia a rota `/sobre` de `routes/loja.js` e a página `views/loja/sobre.ejs`.
+- **Tirar** uma página: apaga o ficheiro `.php` e a ligação no menu (`templates/header.php`).
+- **Acrescentar** uma página simples: copia `about.php` e acrescenta a ligação no menu.
+- **Acrescentar** um CRUD no backoffice: copia `admin/categories.php` (o mais simples) ou `admin/products.php` + `admin/product-form.php`.
 - **Ideias para se distinguirem** (escolham 1 ou 2):
   - Lista de desejos (favoritos) do cliente.
-  - Avaliações dos produtos (estrelas e comentário), com um modelo `Avaliacao`.
+  - Avaliações dos produtos (estrelas e comentário), com uma tabela `reviews`.
   - Cupões de desconto no checkout.
-  - Gráfico das vendas no painel (Chart.js).
-  - Enviar um email ao cliente quando a encomenda muda de estado (Nodemailer).
-  - Publicar o site na internet (Render ou Railway, com o MongoDB Atlas).
+  - Gráfico das vendas no painel ([Chart.js](https://www.chartjs.org)).
+  - Recuperar a palavra-passe por email.
 
 ## Problemas frequentes
 
 | Erro | Solução |
 |---|---|
-| `Cannot find module 'express'` | `npm install` |
-| `Não foi possível ligar ao MongoDB` | Confirmar o `MONGODB_URI` no `.env` e o Network Access no Atlas |
-| `EADDRINUSE :::3000` | Já há um servidor a correr: `Ctrl + C` no outro terminal |
+| `Falta o ficheiro config/config.php` | Copiar o `config.example.php` para `config.php` |
+| `Não foi possível ligar à base de dados` | Ligar o MySQL no XAMPP; confirmar o `DB_NAME` no `config.php`; importar o `.sql` |
+| `Not Found` ou página sem CSS | O `BASE_URL` no `config.php` tem de ser igual ao nome da pasta em `htdocs` |
+| O MySQL não arranca no XAMPP | A porta 3306 está ocupada (outro MySQL instalado): fechar o outro programa |
+| O Apache não arranca no XAMPP | A porta 80 está ocupada (Skype, IIS…): fechar o outro programa |
 | Mudei o CSS e não aparece | `Ctrl + F5` no browser (limpa a cache) |
-| `Cast to ObjectId failed` | O endereço tem um id inválido (ex.: `/produtos/abc`) |
-| A página dá `x is not defined` | A variável não foi enviada no `res.render(...)` da rota |
+| `Undefined array key "..."` | O nome do campo no formulário (`name="..."`) é diferente do usado no PHP |
+| `Pedido inválido. Volta atrás e atualiza a página.` | Falta o `<?= csrf_field() ?>` dentro do `<form method="post">` |
+| `SQLSTATE[23000]` | Violação de uma regra da tabela: valor repetido num campo `UNIQUE` ou chave estrangeira |

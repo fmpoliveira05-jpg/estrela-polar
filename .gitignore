@@ -1,13 +1,11 @@
-# pacotes do npm (recriam-se com: npm install)
-node_modules/
+# segredos: dados de acesso à base de dados
+config/config.php
 
-# segredos: endereço e palavra-passe da base de dados
-.env
+# imagens carregadas no backoffice (cada PC tem as suas)
+uploads/*
+!uploads/.gitkeep
 
-# imagens carregadas pelo administrador (cada PC tem as suas)
-public/uploads/*
-!public/uploads/.gitkeep
-
-# ficheiros do sistema
+# ficheiros do sistema e do editor
 .DS_Store
 Thumbs.db
+.vscode/
